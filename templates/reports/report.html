@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="/static/css/app.css">
+  </head>
+  <body class="report-page">
+    <main class="report-document">
+      <header class="report-header">
+        <h1>{{ title }}</h1>
+        <p>报表类型：{{ report_type }} | 交易日：{{ trade_date or "-" }} | 生成时间：{{ generated_at.strftime("%Y-%m-%d %H:%M:%S") }}</p>
+        <p>{{ disclaimer }}</p>
+      </header>
+      <section class="metric-grid compact">
+        {% for key, value in summary.items() %}
+          {% if value is not mapping and value is not iterable or value is string %}
+            <div class="metric"><span>{{ key }}</span><strong>{{ value }}</strong></div>
+          {% endif %}
+        {% endfor %}
+      </section>
+      <section class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                {% for column in columns %}
+                  <th>{{ column }}</th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in rows %}
+                <tr>
+                  {% for column in columns %}
+                    <td>{{ row.get(column, "-") }}</td>
+                  {% endfor %}
+                </tr>
+              {% else %}
+                <tr><td class="empty">暂无数据。</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

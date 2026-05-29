@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% set title = "A股报表中心" %}
+
+{% block content %}
+<section class="metric-grid">
+  <div class="metric"><span>股票基础</span><strong>{{ stats.stock_basic }}</strong></div>
+  <div class="metric"><span>历史行情</span><strong>{{ stats.stock_history }}</strong></div>
+  <div class="metric"><span>实时行情</span><strong>{{ stats.stock_realtime }}</strong></div>
+  <div class="metric"><span>历史报表</span><strong>{{ stats.reports }}</strong></div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>报表生成</h2>
+      <p>点击后会生成新的 HTML 报表文件，请避免重复触发耗时任务。</p>
+    </div>
+    <div class="button-row">
+      <button class="button" data-center-trigger="market">生成市场中心</button>
+      <button class="button" data-center-trigger="building">生成建仓中心</button>
+      <button class="button" data-center-trigger="portfolio">生成持仓中心</button>
+    </div>
+  </div>
+  <div class="report-grid">
+    {% for center, types in center_reports.items() %}
+      <div class="report-group">
+        <h3>{{ {"market":"市场分析中心","building":"建仓中心","portfolio":"持仓中心","system":"系统中心"}.get(center, center) }}</h3>
+        <div class="button-list">
+          {% for report_type in types %}
+            {% set report = report_defs.get(report_type) %}
+            {% if report %}
+              <button class="button ghost" data-trigger="{{ report.report_type }}">{{ report.title }}</button>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  <pre id="trigger-output" class="output" hidden></pre>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>历史报表</h2>
+      <p>报表为生成时刻的静态快照。</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>类型</th>
+          <th>标题</th>
+          <th>交易日</th>
+          <th>生成时间</th>
+          <th>状态</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for report in reports %}
+          <tr>
+            <td>{{ report.report_type }}</td>
+            <td>{{ report.title }}</td>
+            <td>{{ report.trade_date or "-" }}</td>
+            <td>{{ report.generated_at.strftime("%Y-%m-%d %H:%M:%S") }}</td>
+            <td><span class="badge">{{ report.status }}</span></td>
+            <td><a class="button small" href="{{ url_for('pages.view_report', filename=report.filename) }}">查看</a></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="empty">暂无报表。可先运行 `python manage.py seed-demo`，再点击生成。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>定时任务概览</h2>
+      <p>完整管理入口在“任务与数据”。</p>
+    </div>
+    <a class="button ghost" href="{{ url_for('pages.admin') }}">管理任务</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>名称</th><th>报表</th><th>频率</th><th>启用</th><th>最近状态</th><th>下次运行</th></tr>
+      </thead>
+      <tbody>
+        {% for task in tasks %}
+          <tr>
+            <td>{{ task.name }}</td>
+            <td>{{ task.report_type }}</td>
+            <td>{{ task.frequency_type }}</td>
+            <td>{{ "是" if task.enabled else "否" }}</td>
+            <td>{{ task.last_run_status or "-" }}</td>
+            <td>{{ task.next_run_time or "-" }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="empty">暂无定时任务。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

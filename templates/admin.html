@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% set title = "任务与数据" %}
+
+{% block content %}
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>创建定时任务</h2>
+      <p>先手动运行确认成功，再启用定时。</p>
+    </div>
+  </div>
+  <form id="task-form" class="inline-form">
+    <input name="name" placeholder="任务名称" required>
+    <select name="report_type">
+      {% for key, report in report_defs.items() %}
+        <option value="{{ key }}">{{ report.title }} ({{ key }})</option>
+      {% endfor %}
+    </select>
+    <select name="frequency_type">
+      <option value="daily">每日</option>
+      <option value="hour">每小时</option>
+      <option value="minute">每N分钟</option>
+      <option value="once">单次</option>
+    </select>
+    <input name="hour_at" type="number" min="0" max="23" placeholder="小时">
+    <input name="minute_at" type="number" min="0" max="59" placeholder="分钟">
+    <input name="minute_interval" type="number" min="1" placeholder="间隔分钟">
+    <label class="check"><input name="enabled" type="checkbox"> 启用</label>
+    <button class="button primary" type="submit">创建</button>
+  </form>
+  <pre id="admin-output" class="output" hidden></pre>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>任务列表</h2>
+      <p>可立即执行、启用或禁用。</p>
+    </div>
+    <button class="button ghost" id="reload-tasks">刷新</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>名称</th><th>报表</th><th>频率</th><th>启用</th><th>最近状态</th><th>操作</th></tr></thead>
+      <tbody id="task-body"><tr><td class="empty" colspan="7">加载中...</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>执行日志</h2>
+      <p>复现版会返回空数组而不是 500。</p>
+    </div>
+    <button class="button ghost" id="reload-logs">刷新</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>报表</th><th>状态</th><th>开始</th><th>耗时</th><th>消息</th></tr></thead>
+      <tbody id="log-body"><tr><td class="empty" colspan="6">加载中...</td></tr></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>window.Stock168Admin = true;</script>
+{% endblock %}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ spec.title }}</title>
+    <link rel="stylesheet" href="/static/css/app.css">
+  </head>
+  <body class="report-page">
+    <main class="report-document">
+      <header class="report-header">
+        <h1>{{ spec.title }}</h1>
+        <p>{{ spec.description }} | 生成时间：{{ generated_at.strftime("%Y-%m-%d %H:%M:%S") }}</p>
+        <p>仅供统计分析，不构成投资建议。</p>
+      </header>
+
+      <section class="metric-grid compact">
+        {% for key, value in result.summary.items() %}
+          {% if value is string or value is number or value is boolean or value is none %}
+            <div class="metric"><span>{{ key }}</span><strong>{{ value if value is not none else "-" }}</strong></div>
+          {% endif %}
+        {% endfor %}
+      </section>
+
+      <section class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                {% for column in result.columns %}
+                  <th>{{ column }}</th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in result.rows %}
+                <tr>
+                  {% for column in result.columns %}
+                    <td>{{ row.get(column, "-") }}</td>
+                  {% endfor %}
+                </tr>
+              {% else %}
+                <tr><td class="empty">暂无数据。</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

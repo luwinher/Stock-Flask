@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="panel center-panel" data-center-module="{{ module }}">
+  <div class="panel-head">
+    <div>
+      <h2>{{ title }}</h2>
+      <p>支持摘要、筛选、分页和 CSV 导出。</p>
+    </div>
+    <div class="button-row">
+      <button class="button ghost" id="refresh-center">刷新</button>
+      <a class="button" id="export-center" href="/api/{{ module }}/export/csv">导出 CSV</a>
+    </div>
+  </div>
+  <div class="filters">
+    <label>日期 <select id="filter-date"><option value="">最新</option></select></label>
+    <label>关键词 <input id="filter-keyword" placeholder="代码 / 名称 / 行业"></label>
+    <label>行业 <input id="filter-industry" placeholder="行业"></label>
+    <label>等级/风险 <input id="filter-level" placeholder="level / risk"></label>
+    <label>分数下限 <input id="filter-score" type="number" min="0" max="100"></label>
+  </div>
+  <div id="summary-grid" class="metric-grid compact"></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr id="center-head"></tr></thead>
+      <tbody id="center-body"><tr><td class="empty">加载中...</td></tr></tbody>
+    </table>
+  </div>
+  <div class="pager">
+    <button class="button ghost small" id="prev-page">上一页</button>
+    <span id="page-info">第 1 页</span>
+    <button class="button ghost small" id="next-page">下一页</button>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.Stock168Center = { module: "{{ module }}" };
+</script>
+{% endblock %}

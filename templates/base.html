@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title or config.APP_TITLE }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">S</div>
+          <div>
+            <strong>Stock168</strong>
+            <span>A股报表中心</span>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="{{ url_for('pages.index') }}">首页</a>
+          <div class="nav-title">市场分析中心</div>
+          <a href="{{ url_for('pages.industry_flow_center') }}">行业资金流向</a>
+          <a href="{{ url_for('pages.industry_ma_drop_center') }}">行业均线跌破</a>
+          <div class="nav-title">建仓中心</div>
+          <a href="{{ url_for('pages.building_alert_center') }}">建仓信号</a>
+          <a href="{{ url_for('pages.industry_top5_building_center') }}">行业 TOP5 建仓</a>
+          <a href="{{ url_for('pages.self_stock_five_dim_center') }}">五维分析</a>
+          <div class="nav-title">持仓中心</div>
+          <a href="{{ url_for('pages.uptrend_exit_center') }}">上涨通道清仓</a>
+          <div class="nav-title">系统中心</div>
+          <a href="{{ url_for('pages.admin') }}">任务与数据</a>
+        </nav>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <h1>{{ title or config.APP_TITLE }}</h1>
+            <p>{{ config.DISCLAIMER }}</p>
+          </div>
+          <div class="userbar">
+            <span>{{ session.get('username', '未登录') }}</span>
+            <a class="button ghost" href="{{ url_for('auth.logout') }}">退出</a>
+          </div>
+        </header>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-list">
+              {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>
